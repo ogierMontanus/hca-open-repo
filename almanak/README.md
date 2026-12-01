@@ -112,10 +112,22 @@ med lighedsmål og side), `date_discrepancies.csv`, `letter_direction.csv`,
 * `annotation/build_annotation_page.py` bygger annotationssiden (s. 35–36) med registerkandidater pr. dag
   (henvisning til datoen, evt. bekræftet af navnet i teksten) og rulleliste + fritekst i redigeringen af en markering.
 
+* **Ny OCR af personregistret og samkøring med Dagbøger XI (2026-11-27):** `scripts/person_register_pipeline.py` kører
+  (a) ÷-aflæsning i den nye scannings billede, (b) `parse_register.py --person-pdf` (samme 2.022 ALMP-nøgler, den gamle OCR
+  som vidne i `raw_ocr1`) og (c) `scripts/match_register_xi.py`: ÷-opslag bliver nye personer med ALMP-id, resten kobles
+  til XI's `Reg…` på navn, levetid og datosammenfald med dagbogssiderne. 1.304 af 1.388 opslag uden ÷ er koblet; 190 punkter
+  til gennemsyn. Output i `data/build/`, afgørelser i `data/review/almanak_person_xi_decisions.tsv`. Se
+  `docs/registertegn.md` §6.
+
 ```powershell
 python almanak/scripts/register_glyphs.py --pdf $env:HCA_ALMANAK_PDF     # kun når PDF'en/OCR'en skifter
 python almanak/scripts/parse_register.py --pdf $env:HCA_ALMANAK_PDF
 python almanak/annotation/build_annotation_page.py --pdf $env:HCA_ALMANAK_PDF --pages 35 36
+
+# personregistret fra den nye OCR + samkøring med Dagbøger XI
+$env:HCA_ALMANAK_PERSREG_PDF = "raw\H.C._Andersens_almanakker_personregister_OCR.pdf"
+python almanak/scripts/person_register_pipeline.py                  # a + b + c
+python almanak/scripts/person_register_pipeline.py --only-match     # kun c, fx efter nye afgørelser
 ```
 
 ## Navnegenkendelse (NER) — model og gennemsyn

@@ -38,10 +38,18 @@ Output (committes; foreløbige og ikke korrekturlæst):
 
 Brug (PowerShell, fra repo-roden):
   python almanak/scripts/parse_register.py --pdf "C:\\...\\andersen-hc_almanakker.pdf" --cache almanak/data/cache/register_lines.json
+
+Ny OCR af personregistret (2026-11-27): `--person-pdf` (eller HCA_ALMANAK_PERSREG_PDF) er en særskilt scanning af
+PDF s. 351–400 alene (fil-side 1 = PDF s. 351). Er den givet, læses personregistret fra den og værkregistret
+stadig fra udgaven/cachen. Den gamle OCR er vidne: hvert opslag sammenlignes med opslaget på samme plads i den
+gamle (`data/register/ocr2_alignment.tsv`), og passer rækkefølgen ikke, standser kørslen — ALMP-nøglerne følger
+pladsen. ÷ aflæses i den nye scannings billede (`register_divsign_persreg2.csv`); den gamle tekst står i `raw_ocr1`.
+  python almanak/scripts/parse_register.py --person-pdf raw\\H.C._Andersens_almanakker_personregister_OCR.pdf
 """
 
 import argparse
 import csv
+import difflib
 import json
 import os
 import re
@@ -54,6 +62,8 @@ OUT = REPO_ROOT / "almanak" / "data" / "register"
 WORK_PAGES = range(340, 351)      # 1-baserede PDF-sider
 PERSON_PAGES = range(351, 401)
 PAGE_OFFSET = 12
+PERSREG2_BASE = 351               # den nye OCR af personregistret: fil-side 1 = PDF s. 351
+ALIGN_MIN = 0.5                   # mindste lighed mellem opslag nr. i i gammel og ny OCR (bogstaverne i de første 25 tegn)
 
 MONTHS = {"januar": 1, "februar": 2, "marts": 3, "april": 4, "maj": 5, "juni": 6, "juli": 7, "august": 8,
           "september": 9, "oktober": 10, "november": 11, "december": 12}
@@ -64,7 +74,53 @@ DIG = str.maketrans({"i": "1", "I": "1", "l": "1", "j": "1", "h": "1", "o": "0",
 YEAR_CHARS = "0-9iIljhoOgqzZ&"
 YEAR_TOK = re.compile(rf"^[{YEAR_CHARS}]{{4}}$")
 DM_TOK = re.compile(rf"^([{YEAR_CHARS}]{{1,2}})[.,\-]\s?([{YEAR_CHARS}]{{1,2}})[.,]?$")
-PLUS = re.compile(r"(?<![\w-])(?:4-|-I-|-r|-i-|\+|-5-|-4-|-4|4\")(?=[\s.,]|$)")   # OCR-former af »÷«
+PLUS = re.compile(r"(?<![\w-])(?:÷|4-|-I-|-r|-i-|\+|-5-|-4-|-4|4\")(?=[\s.,]|$)")   # »÷« og dets OCR-former
+
+
+def _pdf_lines(doc, page_numbers, base=1):
+    pages = {}
+    for n in page_numbers:
+        L = []
+        for b in doc[n - base].get_text("dict")["blocks"]:
+            for l in b.get("lines", []):
+                t = "".join(s["text"] for s in l["spans"])
+                if t.strip():
+                    L.append({"bbox": [round(x, 1) for x in l["bbox"]], "t": t})
+        pages[n] = L
+    return pages
+
+
+def read_person_lines(pdf, cache):
+    """Linjer fra den særskilte scanning af personregistret, nøglet på udgavens PDF-sidenummer (351–400)."""
+    if cache and Path(cache).exists() and not (pdf and Path(pdf).exists()):
+        return {int(k): v for k, v in json.loads(Path(cache).read_text(encoding="utf-8")).items()}
+    import fitz
+    doc = fitz.open(pdf)
+    if doc.page_count != len(PERSON_PAGES):
+        sys.exit(f"{pdf}: {doc.page_count} sider, forventede {len(PERSON_PAGES)} (PDF s. 351–400)")
+    pages = _pdf_lines(doc, PERSON_PAGES, PERSREG2_BASE)
+    if cache:
+        Path(cache).parent.mkdir(parents=True, exist_ok=True)
+        Path(cache).write_text(json.dumps(pages, ensure_ascii=False), encoding="utf-8")
+    return pages
+
+
+def _align_key(text):
+    """Bogstaverne i opslagets første 25 tegn (navnet); henvisningerne bagefter varierer mest mellem OCR-lagene."""
+    return re.sub(r"[^a-zæøåäöüéè]", "", text[:25].lower())
+
+
+def check_alignment(old_ents, new_ents):
+    """-> [(i, side_gammel, side_ny, raw_gammel, raw_ny, lighed)]. ALMP-nøglerne er positionsbestemte,
+    så opslag nr. i skal være det samme i begge OCR-lag."""
+    if len(old_ents) != len(new_ents):
+        sys.exit(f"Ny OCR giver {len(new_ents)} personopslag, den gamle {len(old_ents)}: "
+                 "ALMP-nøglerne kan ikke bevares uden crosswalk")
+    rows = []
+    for i, (o, n) in enumerate(zip(old_ents, new_ents), 1):
+        r = difflib.SequenceMatcher(None, _align_key(o[2]), _align_key(n[2]), autojunk=False).ratio()
+        rows.append((i, o[0], n[0], o[2], n[2], round(r, 3)))
+    return rows
 
 
 def read_lines(pdf, cache):
@@ -205,6 +261,8 @@ def _year(tok):
     core = t.replace("°", "0").translate(DIG)
     if re.fullmatch(r"[0-9]{4}", core) and 1833 <= int(core) <= 1873:
         return int(core), False
+    if re.fullmatch(r"7[38][0-9]{2}", core) and 1833 <= int("1" + core[1:]) <= 1873:   # ny OCR (2026-11-27): kursivt 1 læst som 7
+        return int("1" + core[1:]), "7-for-1"
     u = t.strip(QUOTES).replace("'", "")
     if 3 <= len(u) <= 5 and re.fullmatch(r"[0-9iIljhoOgqzZ&]{2}", u[-2:]) and 33 <= int(u[-2:].translate(DIG)) <= 73 \
             and re.fullmatch(r"[^\w]*[\w!$#&@%£}{^/]{1,3}[0-9iIlgoO&]{2}", u):
@@ -309,7 +367,7 @@ def split_refs(text):
             continue
         y, fixed = _year(t)
         if y and not re.search(r"[.\-]", t.strip(".,-")):
-            year, year_raw, year_fix = y, t, ("år-fra-sidste-to-cifre" if fixed else "")
+            year, year_raw, year_fix = y, t, (fixed if isinstance(fixed, str) else "år-fra-sidste-to-cifre" if fixed else "")
             continue
         if _yearish(t) and not re.search(r"[.\-]", t.strip(".,-")):
             year, year_raw, year_fix = None, _yearish(t), ""
@@ -370,17 +428,42 @@ def main() -> int:
     ap.add_argument("--pdf", type=Path, default=os.environ.get("HCA_ALMANAK_PDF"))
     ap.add_argument("--cache", type=Path, default=REPO_ROOT / "almanak" / "data" / "cache" / "register_lines.json")
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--person-pdf", type=Path, default=os.environ.get("HCA_ALMANAK_PERSREG_PDF"),
+                    help="særskilt (ny) OCR af personregistret, PDF s. 351–400")
+    ap.add_argument("--person-cache", type=Path,
+                    default=REPO_ROOT / "almanak" / "data" / "cache" / "register_lines_persreg2.json")
     args = ap.parse_args()
     if not args.cache.exists() and not (args.pdf and Path(args.pdf).exists()):
         sys.exit("Angiv --pdf eller sæt HCA_ALMANAK_PDF")
     pages = read_lines(args.pdf, args.cache)
     args.out.mkdir(parents=True, exist_ok=True)
+    old_person_ents = None
+    ocr2 = bool(args.person_pdf and Path(args.person_pdf).exists())
+    if ocr2:
+        old_person_ents = entries_of(pages, PERSON_PAGES, False)
+        pages.update(read_person_lines(args.person_pdf, args.person_cache))
+        align = check_alignment(old_person_ents, entries_of(pages, PERSON_PAGES, False))
+        with open(args.out / "ocr2_alignment.tsv", "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f, delimiter="\t")
+            w.writerow(["reg_id", "pdf_page_ocr1", "pdf_page_ocr2", "raw_ocr1", "raw_ocr2", "ratio"])
+            w.writerows([(f"ALMP{i:04d}", *rest) for i, *rest in align])
+        bad = [a for a in align if a[5] < ALIGN_MIN or a[1] != a[2]]
+        if bad:
+            sys.exit(f"Ny OCR: {len(bad)} opslag passer ikke med den gamle på samme plads "
+                     f"(fx ALMP{bad[0][0]:04d}); se ocr2_alignment.tsv")
+        print(f"Ny OCR af personregistret: {len(align)} opslag, rækkefølgen bekræftet "
+              f"(laveste lighed {min(a[5] for a in align)})")
 
     persons, works, refs_out = [], [], []
     import register_glyphs as rg
     signs = rg.load()          # optisk aflæste »÷« (register_glyphs.py); None: kun tekstlagets gæt
     if signs is None:
         print("Advarsel: register_divsign.csv mangler; ÷ læses af tekstlaget (upålideligt)")
+    if ocr2:   # personsiderne: tegnene aflæst i den nye scannings eget billede (samme koordinater som dens tekstlag)
+        signs2 = rg.load(rg.OUT_PERSREG2)
+        if signs2 is None:
+            sys.exit("register_divsign_persreg2.csv mangler: kør register_glyphs.py --page-base 351 på den nye scanning")
+        signs = {**{p: v for p, v in (signs or {}).items() if p not in PERSON_PAGES}, **signs2}
     for kind, rng, two_col, prefix in (("person", PERSON_PAGES, False, "ALMP"), ("work", WORK_PAGES, True, "ALMW")):
         ents = entries_of(pages, rng, two_col)
         n_signs, orphans = rg.assign({p: v for p, v in (signs or {}).items() if p in rng}, [e[3] for e in ents])
@@ -390,7 +473,8 @@ def main() -> int:
             head, sign_ocr, refs = split_refs(text)
             sign = n_signs[i - 1] > 0 if signs is not None else sign_ocr
             see = ""
-            m = re.search(r"(?:,|\.)?\s*s[ec](?: i reglen| også)?\s*:\s*(.*)$", head)
+            m = (re.search(r"(?:,|\.)?\s*s[ec](?: i reglen| også)?\s*:\s*(.*)$", head)
+                 or re.search(r",\s*se\s+(?=[A-ZÆØÅ])(.*)$", head))      # »Drewsens, se Drewsen, Adolph.« (uden kolon)
             if m:
                 see = m.group(1).strip(" .")
                 head = head[:m.start()].strip(" ,.")
@@ -406,6 +490,8 @@ def main() -> int:
                 row["section"] = section
                 works.append(row)
             else:
+                if old_person_ents is not None:
+                    row["raw_ocr1"] = old_person_ents[i - 1][2]
                 persons.append(row)
             for r in refs:
                 refs_out.append(dict(reg_id=rid, register=kind, **r))

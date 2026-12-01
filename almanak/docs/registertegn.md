@@ -1,6 +1,6 @@
 # Registertegnet »÷« i almanakregistrene — aflæsning og brug ved samkøringen med Dagbøgerne
 
-*2026-11-24. Optisk kontrol udført; samkøringen (§5) er en plan.*
+*2026-11-24. Optisk kontrol udført. 2026-11-27: personregistret læses fra en ny OCR, og samkøringen af personer (§5.1) er bygget, se §6.*
 
 ## 1. Hvad tegnet betyder
 
@@ -142,5 +142,43 @@ Målet er en kobling `ALMP… → Reg…` (personer) og `ALMW… → værk` (væ
 
 ### 5.3 Åbne spørgsmål
 
-1. Skal ÷-personer med oplysninger have `Reg`-lignende id'er i hovedregistret eller blive i `ALMP…`-rummet?
-2. Rækkefølge: genlæsning af årstal (§4) før samkøringen anbefales.
+1. ~~Skal ÷-personer med oplysninger have `Reg`-lignende id'er i hovedregistret eller blive i `ALMP…`-rummet?~~
+   Besluttet 2026-11-27: de beholder `ALMP…` og bliver i almanaklaget, til de er gennemset. Det gælder begge grupper
+   (`ikke_i_xi` og `uidentificeret`); `xi_status` følger med.
+2. ~~Rækkefølge: genlæsning af årstal (§4) før samkøringen.~~ Den nye OCR (§6) løser det meste af §4 uden genlæsning.
+
+## 6. Udført 2026-11-27: ny OCR af personregistret og samkøringen med Dagbøger XI
+
+**Kilde.** `SRC-PDF-PERSREG2` (`almanak/sources/README.md`): en ny OCR af PDF s. 351–400 alene, med samme sidebilleder.
+`parse_register.py --person-pdf` læser personregistret derfra og værkregistret fra udgaven som før. Kontrollen af
+rækkefølgen (`data/register/ocr2_alignment.tsv`) viser de samme 2.022 opslag på samme pladser (laveste lighed i navnet 0,75),
+så ALMP-nøglerne er uændrede. Årstallene er langt bedre: 1845 læses 281 gange (før 32), og kun 165 henvisninger skulle
+rettes ved navne- eller gruppekontrol. Den nye fejl, kursivt 1 læst som 7 (»7845«), rettes i parseren (`fix` = `7-for-1`, 63).
+Opslag uden henvisning, krydshenvisninger fraregnet: 42 før, 7 nu.
+
+**÷.** Tegnet aflæses i den nye scannings billede (`register_glyphs.py --page-base 351`; skabelonen klippes fra udgaven):
+369 tegn, side for side de samme som i udgaven. Tekstlaget har nu »÷« selv, men kun for 348 af de 369. De 21 uenigheder står
+i gennemsynet (`divsign_text_disagrees`); billedet afgør.
+
+**Samkøringen** (`almanak/scripts/match_register_xi.py`, kørt via `person_register_pipeline.py`):
+- Kandidater findes på efternavnet, foldet efter registrets egen regel (ü/ä/ö = y/æ/ø) og med aa/å, c/k, ph/f, th/t, w/v lagt
+  sammen. Efternavne med én tegnforskel (OCR i begge registre: »Ochlenschlæger«, »Mosenthai«) tæller som `_fuzzy`.
+- Fornavne skal passe: et helt navn, en forkortelse (»Chr.«, »J.G.«) eller et udvalg (»Gottlob« ~ »Carl Frederik Gottlob«).
+  Hviler det på initialer, skal første fornavn svare til første. Levetiden må ikke modsige, og en kandidat født efter
+  almanakkens første omtale udelukkes.
+- **Datosammenfald:** en almanakdato tæller, når XI henviser personen til en dagbogsside, hvis datoer dækker dagen (±1).
+  Det afgør mellem navnebrødre (»Wulff, Henriette« → Jette Wulff 34 af 135 datoer, de to andre 0), men mangler ofte, fordi
+  almanakken netop noterer dage, dagbogen ikke har. Derfor kobles en entydig kandidat med fuldt fornavn også (`name`).
+- **÷ som facit:** målt på de 369 ÷-opslag ville matcheren have koblet 11 (3 %), og kun 4 på `name`. De 11 står som
+  `divsign_conflict` i gennemsynet. En kandidat, hvor kun den ene side har fornavne (»Bull, Ole« ~ XI »Bull«), gav for
+  mange falske koblinger og kobles ikke uden afgørelse.
+
+**Resultat (2026-11-27):** 1.304 af 1.388 opslag uden ÷ er koblet til en `Reg` (exact 565, name 644, dates 77, years 2,
+svage 16). 369 ÷-opslag er nye personer (`ALMP…`; 262 `ikke_i_xi`, 107 `uidentificeret`). 243 krydshenvisninger arver målets
+id. 190 punkter til gennemsyn.
+
+**Filer** (`almanak/data/build/`): `almanak_person_xi_crosswalk.csv` (tier, `auto_tier`, evidens, kandidater),
+`almanak_persons_merged.csv` (alle XI-personer med almanakkolonner tilføjet, plus ÷-personerne; XI-kolonnerne
+overskrives aldrig), `almanak_person_refs.csv` (almanakdatoerne nøglet på det flettede id) og `almanak_person_xi_review.tsv`.
+Afgørelser skrives i `almanak/data/review/almanak_person_xi_decisions.tsv` (`alm_id`, `decision` = `Reg…` | `NEW` | `SKIP`,
+`note`) og går forud for matcheren ved næste kørsel. `entities.csv` er urørt; koblingen ind i websitet er trin 6.
