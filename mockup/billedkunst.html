@@ -300,30 +300,19 @@
     if (box) box.style.display = 'none';
     if (empty) empty.style.display = '';
   }
-  var r = HeroExamples.render(box, { wing: window.CATEGORY_WING, limit: 12, onEmpty: showEmpty });
-  if (!r || !r.shown) { showEmpty(); return; }
-  if (count) {
-    // The numeral is a fallback only: #js-hero-count carries
-    // data-count-for-wing, and category-catalogue.js (loaded after this
-    // script) replaces it with the live count from WORKS_EXTRA.
+  // The count line shows how many illustrated works are on screen; the
+  // "Vis flere" button under the grid (hero-examples.js) reveals the rest.
+  // The numeral in <strong> is a fallback only: #js-hero-count carries
+  // data-count-for-wing, and category-catalogue.js (loaded after this
+  // script) replaces it with the live count from WORKS_EXTRA.
+  function note(c) {
+    if (!count) return;
     count.innerHTML = '<strong data-count="works">941</strong> poster i Billedkunst &nbsp;' +
       '<span style="font-weight:400;font-size:0.78rem;color:var(--color-text-muted)">' +
-      '— viser ' + r.shown + ' af ' + r.total + ' med billede' +
-      (r.total > r.shown ? ' (<a href="#" id="js-show-illustrated">vis alle</a>)' : '') +
-      '; fedmarkeret kort = eksempel pr. underkategori</span>';
-    // Ticks the Illustration facet's "Billede her på siden" box, so the
-    // catalogue below lists every illustrated work, with thumbnails.
-    var all = document.getElementById('js-show-illustrated');
-    if (all) all.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      var cb = document.querySelector('.facet-panel input[data-media="image"]');
-      if (!cb) return;
-      cb.checked = true;
-      cb.dispatchEvent(new Event('change', { bubbles: true }));
-      var target = document.getElementById('js-cat-results');
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+      '— viser ' + c.shown + ' af ' + c.total + ' med billede</span>';
   }
+  var r = HeroExamples.render(box, { wing: window.CATEGORY_WING, limit: 12, onEmpty: showEmpty, onChange: note });
+  if (!r || !r.shown) { showEmpty(); return; }
 })();
 </script>
 <!-- Diary reverse index: a ticked entry brings all its diary pages into the cart (js/cart.js relatedFor). -->

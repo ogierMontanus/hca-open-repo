@@ -1,8 +1,8 @@
 /* hero-examples.js — the illustrated example pane at the top of a wing page.
  *
- * Renders one card per work that HAS a curated hero image, newest-curated
- * first within each H3, with the highest-referenced work of each H3 marked as
- * the example. Driven entirely by WORKS_EXTRA, so the pane cannot drift out of
+ * Renders one card per work that HAS a hero image, most-referenced first,
+ * `limit` at a time with a "Vis flere" button for the rest. Driven entirely
+ * by WORKS_EXTRA, so the pane cannot drift out of
  * sync with the data the way the previous hand-written cards did.
  *
  * Two rules this enforces that the hand-written markup could not:
@@ -34,7 +34,7 @@ window.HeroExamples = (function () {
     });
   }
 
-  function card(w, featured) {
+  function card(w) {
     var chips = '';
     if (w.wd) {
       chips += '<a href="https://www.wikidata.org/wiki/' + esc(w.wd) + '" ' +
@@ -47,8 +47,7 @@ window.HeroExamples = (function () {
         w.refs + ' ref' + (w.refs === 1 ? '.' : 's.') + '</span>';
     }
     var meta = [w.author, w.h3].filter(Boolean).map(esc).join(' · ');
-    return '<div class="result-card' + (featured ? ' result-card--featured' : '') + '"' +
-      (featured ? ' id="h3-' + esc((w.h3 || '').toLowerCase().split(' ')[0]) + '"' : '') + '>' +
+    return '<div class="result-card">' +
       '<a href="work.html?reg=' + esc(w.rid) + '" class="result-card__link" ' +
       'title="' + esc(w.title) + '"></a>' +
       '<div class="result-card__thumb" style="padding:0;overflow:hidden">' +
@@ -63,7 +62,7 @@ window.HeroExamples = (function () {
     opts = opts || {};
     if (!container || typeof WORKS_EXTRA === 'undefined') return null;
     var wing = opts.wing;
-    var limit = opts.limit || 8;
+    var limit = opts.limit || 12;
 
     var all = [];
     for (var rid in WORKS_EXTRA) {
@@ -76,33 +75,45 @@ window.HeroExamples = (function () {
     }
     if (!all.length) { container.innerHTML = ''; return { shown: 0, groups: 0 }; }
 
-    // Highest-referenced work of each H3 becomes that H3's example card.
-    var byH3 = {};
-    all.forEach(function (w) { (byH3[w.h3 || '—'] = byH3[w.h3 || '—'] || []).push(w); });
-    var groups = Object.keys(byH3).sort(function (a, b) {
-      return byH3[b].length - byH3[a].length;
-    });
-    var out = [], featuredOf = {};
-    groups.forEach(function (h3) {
-      byH3[h3].sort(function (a, b) { return b.refs - a.refs; });
-      featuredOf[h3] = byH3[h3][0].rid;
-    });
     all.sort(function (a, b) { return b.refs - a.refs; });
-    all.slice(0, limit).forEach(function (w) {
-      out.push(card(w, featuredOf[w.h3 || '—'] === w.rid));
-    });
-    container.innerHTML = out.join('');
 
-    // Rule 2 — a hero image that 404s takes its card with it.
-    container.querySelectorAll('img').forEach(function (img) {
-      img.addEventListener('error', function () {
-        var c = img.closest('.result-card');
-        if (c) c.remove();
-        if (!container.querySelector('.result-card') && opts.onEmpty) opts.onEmpty();
+    // Shown `limit` cards at a time (most-referenced first); a "Vis flere"
+    // button below the grid appends the next batch until all are shown.
+    var shown = 0, more = null;
+    function report() {
+      if (opts.onChange) opts.onChange({ shown: shown, total: all.length });
+    }
+    function showNext() {
+      var next = all.slice(shown, shown + limit);
+      var wrap = document.createElement('div');
+      wrap.innerHTML = next.map(card).join('');
+      Array.prototype.slice.call(wrap.children).forEach(function (el) {
+        // Rule 2 — a hero image that 404s takes its card with it.
+        var img = el.querySelector('img');
+        if (img) img.addEventListener('error', function () {
+          el.remove();
+          if (!container.querySelector('.result-card') && opts.onEmpty) opts.onEmpty();
+        });
+        container.appendChild(el);
       });
-    });
+      shown += next.length;
+      if (more) more.style.display = shown < all.length ? '' : 'none';
+      report();
+    }
 
-    return { shown: Math.min(all.length, limit), total: all.length, groups: groups.length };
+    container.innerHTML = '';
+    var oldMore = container.nextElementSibling;
+    if (oldMore && oldMore.hasAttribute('data-hero-more')) oldMore.remove();
+    more = document.createElement('div');
+    more.setAttribute('data-hero-more', '');
+    more.style.cssText = 'display:flex;justify-content:center;margin-top:var(--sp5)';
+    more.innerHTML = '<button type="button" class="layout-switcher__btn" style="padding:7px 20px">' +
+      esc(opts.moreLabel || 'Vis flere') + '</button>';
+    more.firstChild.addEventListener('click', showNext);
+    container.insertAdjacentElement('afterend', more);
+    showNext();
+
+    return { shown: shown, total: all.length };
   }
 
   return { render: render };
