@@ -99,3 +99,11 @@ Reg000300 (Bartolinis "Dirce" ≠ registrets "Bakkantinde"?), Reg000738
 Ikke brugt: museer uden fri licens eller uden et id, Wikidata kender
 (Vatikanmuseerne, Galleria Borghese, Fondazione Zeri-fotografier m.fl.). De
 er stadig tilgængelige via linket.
+
+## Værker uden billede
+
+`python scripts/build_mockup/report_missing_work_images.py` skriver
+`data/curated/work_images_missing.csv` (værk, omtaler, kunstner, sted, linkvært,
+årsag), sorteret efter antal omtaler i dagbøgerne. Fremgangsmåden til at finde
+flere frie billeder, kildeliste og regler for verifikation: skill
+`.claude/skills/find-artwork-images/SKILL.md`.
