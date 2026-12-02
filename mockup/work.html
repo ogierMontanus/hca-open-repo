@@ -83,6 +83,7 @@
       <nav id="js-breadcrumb" class="breadcrumb" style="opacity:0.72;margin-bottom:6px"></nav>
       <h1 id="js-title"></h1>
       <div id="js-chips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+      <div id="js-ext-links" style="display:flex;gap:14px;flex-wrap:wrap"></div>
       <div id="js-cart-toggle" style="margin-top:8px"></div>
       <div id="js-meta" class="page-hero__meta"></div>
     </div>
@@ -509,6 +510,29 @@ const ALL_WORKS = Object.assign({}, (typeof WORKS_EXTRA !== 'undefined' ? WORKS_
   // sidebar's Originalsprog row — all removed.
   document.getElementById('js-meta').style.display = 'none';
 
+  // Kunstnerregistret (Søren Dall Hansen; BILLEDKUNST only) — lives on the
+  // generated WORKS_EXTRA entry, so read it from wx even when a hand-curated
+  // WORKS entry wins the merge above.
+  const kx = wx || {};
+
+  // Link to a photo / description of the work at the holding museum —
+  // provenance, so it sits high and quiet (docs/external-links.md).
+  if (kx.link && kx.link.url) {
+    let host = '';
+    try { host = new URL(kx.link.url).hostname.replace(/^www\./, ''); } catch (e) { /* ignore */ }
+    const what = kx.link.kind === 'foto' ? 'Foto af værket' : 'Beskrivelse af værket';
+    document.getElementById('js-ext-links').innerHTML =
+      `<a class="external-link external-link--on-dark" href="${escAttr(kx.link.url)}" target="_blank" rel="noopener noreferrer">` +
+      `${what}${host ? ' · ' + escAttr(host) : ''}<span class="external-link__icon" aria-hidden="true">↗</span>` +
+      `<span class="sr-only"> (åbner i nyt faneblad)</span></a>`;
+  }
+
+  // Image: a local thumbnail (img/works/…, fetch_work_images.py) beats a
+  // remote Commons URL — the site's CSP only allows images from itself, so
+  // a hand-curated WORKS entry's Special:FilePath URL is blocked online.
+  const isLocal = s => s && !/^[a-z]+:/i.test(s);
+  const imgRec = (isLocal(kx.image) ? kx : null) || (w.image ? w : null);
+
   // ── Sidebar ──────────────────────────────────────────────────────────────
   let sb = '';
 
@@ -544,13 +568,16 @@ const ALL_WORKS = Object.assign({}, (typeof WORKS_EXTRA !== 'undefined' ? WORKS_
   // breadcrumb, and the ref count is in the diary-mentions intro below.
   // Only the fields with no other home on the page remain: author,
   // language, date. See docs/data-model/detail-page-redundancy.md.
-  if (w.author || w.lang || dispDate || dispYear || adaptedFrom) {
+  if (w.author || kx.artistNote || w.lang || dispDate || dispYear || adaptedFrom) {
     sb += `<div class="sidebar-box"><div class="sidebar-box__title">Registeroplysninger</div><dl class="register-dl">`;
     if (w.author) {
       sb += `<dt>person</dt><dd>${authorLinks(w)}`;
       if (w.authorWd) sb += ` ${wdBadge(w.authorWd, w.author)}`;
       sb += `</dd>`;
     }
+    // The kunstnerregister's full wording when the linked name(s) above
+    // simplify it ("Rafael (kopi)", "Ukendt romersk billedhugger").
+    if (kx.artistNote) sb += `<dt>kunstnerregister</dt><dd>${escAttr(kx.artistNote)}</dd>`;
     if (adaptedFrom) sb += `<dt>Bearbejdet efter</dt><dd>${adaptedFrom}</dd>`;
     if (w.lang) sb += `<dt>Originalsprog</dt><dd>${w.lang}</dd>`;
     if (dispDate) {
@@ -561,9 +588,42 @@ const ALL_WORKS = Object.assign({}, (typeof WORKS_EXTRA !== 'undefined' ? WORKS_
     sb += `</dl></div>`;
   }
 
-  // 2. Image
-  if (w.image) {
-    sb += `<div class="sidebar-box" style="padding:0;overflow:hidden"><img src="${w.image}" alt="${w.title}" style="width:100%;height:auto;display:block" loading="lazy"></div>`;
+  // 2. Image — with credit and licence under it when known (Commons
+  // licences such as CC BY-SA require the attribution to be shown).
+  if (imgRec) {
+    const img = `<img src="${escAttr(imgRec.image)}" alt="${escAttr(w.title)}" style="width:100%;height:auto;display:block" loading="lazy">`;
+    sb += `<figure class="sidebar-box work-figure" style="padding:0;overflow:hidden;margin:0 0 var(--sp5)">` +
+      (imgRec.imageSource
+        ? `<a href="${escAttr(imgRec.imageSource)}" target="_blank" rel="noopener noreferrer" title="Billedets kilde (åbner i nyt faneblad)">${img}</a>`
+        : img);
+    if (imgRec.imageCredit || imgRec.imageLicense) {
+      const lic = imgRec.imageLicense
+        ? (imgRec.imageLicenseUrl
+            ? `<a href="${escAttr(imgRec.imageLicenseUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${escAttr(imgRec.imageLicense)}</a>`
+            : escAttr(imgRec.imageLicense))
+        : '';
+      sb += `<figcaption style="font-size:0.7rem;line-height:1.45;color:var(--color-text-muted);padding:6px 10px">` +
+        [imgRec.imageCredit ? escAttr(imgRec.imageCredit) : '', lic].filter(Boolean).join(' · ') +
+        `</figcaption>`;
+    }
+    sb += `</figure>`;
+  }
+
+  // 2b. Udstillingssted — Søren Dall Hansen's kunstnerregister: where the
+  // work hung when Andersen saw it (or where it is now), with his own
+  // certainty grading. Enriched data, so marked as such (external-links.md §2a).
+  if (kx.exhibit) {
+    const ex = kx.exhibit;
+    const where = [ex.city, ex.country].filter(Boolean).map(escAttr).join(', ');
+    sb += `<div class="sidebar-box" style="background:var(--color-surface-2)">` +
+      `<div class="sidebar-box__title" style="display:flex;justify-content:space-between;gap:8px;align-items:center">Udstillingssted<span class="info-block__tag">tilføjet</span></div>` +
+      `<dl class="register-dl">`;
+    if (ex.venue) sb += `<dt>sted</dt><dd>${escAttr(ex.venue)}</dd>`;
+    if (where) sb += `<dt>by</dt><dd>${where}</dd>`;
+    if (ex.status) sb += `<dt>status</dt><dd>${escAttr(ex.status)}</dd>`;
+    sb += `</dl>`;
+    if (ex.note) sb += `<p style="font-size:0.76rem;color:var(--color-text-muted);line-height:1.5;margin-top:8px">${escAttr(ex.note)}</p>`;
+    sb += `<p style="font-size:0.7rem;color:var(--color-text-muted);margin-top:8px">Kilde: Søren Dall-Hansen, kunstnerregister (2026)</p></div>`;
   }
 
   // 3. Relaterede værker

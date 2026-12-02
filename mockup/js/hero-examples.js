@@ -9,9 +9,11 @@
  *
  *   1. Only works with a hero image appear. A card with no picture was
  *      rendering as an empty grey box with the Reg-id in it — visually the
- *      loudest thing on the page while carrying the least. Images come from
- *      data/curated/works_wikidata.csv, which is hand-verified, so "has an
- *      image" also means "has a confirmed Wikidata identification".
+ *      loudest thing on the page while carrying the least. Images are local
+ *      thumbnails (img/works/, scripts/build_mockup/fetch_work_images.py)
+ *      from the hand-verified data/curated/works_wikidata.csv and from
+ *      Søren Dall Hansen's kunstnerregister links (exact museum/Wikidata
+ *      ids — data/curated/work_image_sources.csv).
  *   2. If a hero image fails to load (a Commons file renamed or deleted), the
  *      card removes itself rather than leaving a broken frame behind.
  *

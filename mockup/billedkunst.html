@@ -134,7 +134,11 @@
                descending with surname as tiebreak — see CLAUDE.md's
                efternavn-sorting rule).
 
-               Coverage: build_works_extra.py's author_from() recovers an
+               Source: Søren Dall Hansen's kunstnerregister
+               (data/curated/billedkunst_kunstnerregister.csv, 859 of 902
+               Malerier/Skulptur works) where it names an artist — see
+               kunstner_authors() in build_works_extra.py. Otherwise, as before:
+               build_works_extra.py's author_from() recovers an
                attribution from the title's own "(Artist, Collection, City)"
                parenthetical for BILLEDKUNST works with no curated
                person_derived — 791 of 941 works (84%), up from 269 (29%)
@@ -144,6 +148,20 @@
                parenthetical this heuristic can't confidently resolve to a
                name — see the extraction function's docstring for exactly
                what it does and doesn't attempt). -->
+          <!-- Illustration — data-media, matched in category-catalogue.js
+               against WORKS_EXTRA.image (a picture shown here on the site,
+               scripts/build_mockup/fetch_work_images.py) and WORKS_EXTRA.link
+               (Søren Dall Hansen's kunstnerregister link to a photo or a
+               description at the holding museum). Counts are filled live. -->
+          <div class="facet-group">
+            <div class="facet-group__header">Illustration <span class="facet-group__toggle">▲</span></div>
+            <div class="facet-group__body">
+              <label class="facet-item"><input type="checkbox" data-media="image"><span class="facet-item__label">Billede her på siden</span><span class="facet-item__count"></span></label>
+              <label class="facet-item"><input type="checkbox" data-media="foto"><span class="facet-item__label">Link til foto hos museet</span><span class="facet-item__count"></span></label>
+              <label class="facet-item"><input type="checkbox" data-media="beskrivelse"><span class="facet-item__label">Link til beskrivelse</span><span class="facet-item__count"></span></label>
+            </div>
+          </div>
+
           <div class="facet-group">
             <div class="facet-group__header">Kunstner <span class="facet-group__toggle">▲</span></div>
             <div class="facet-group__body" data-facet-source="author"></div>
@@ -282,7 +300,7 @@
     if (box) box.style.display = 'none';
     if (empty) empty.style.display = '';
   }
-  var r = HeroExamples.render(box, { wing: window.CATEGORY_WING, limit: 8, onEmpty: showEmpty });
+  var r = HeroExamples.render(box, { wing: window.CATEGORY_WING, limit: 12, onEmpty: showEmpty });
   if (!r || !r.shown) { showEmpty(); return; }
   if (count) {
     // The numeral is a fallback only: #js-hero-count carries
@@ -291,7 +309,20 @@
     count.innerHTML = '<strong data-count="works">941</strong> poster i Billedkunst &nbsp;' +
       '<span style="font-weight:400;font-size:0.78rem;color:var(--color-text-muted)">' +
       '— viser ' + r.shown + ' af ' + r.total + ' med billede' +
+      (r.total > r.shown ? ' (<a href="#" id="js-show-illustrated">vis alle</a>)' : '') +
       '; fedmarkeret kort = eksempel pr. underkategori</span>';
+    // Ticks the Illustration facet's "Billede her på siden" box, so the
+    // catalogue below lists every illustrated work, with thumbnails.
+    var all = document.getElementById('js-show-illustrated');
+    if (all) all.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var cb = document.querySelector('.facet-panel input[data-media="image"]');
+      if (!cb) return;
+      cb.checked = true;
+      cb.dispatchEvent(new Event('change', { bubbles: true }));
+      var target = document.getElementById('js-cat-results');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 })();
 </script>

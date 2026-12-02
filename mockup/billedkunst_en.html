@@ -127,6 +127,16 @@
             </div>
           </div>
 
+          <!-- Illustration — data-media; see billedkunst.html. -->
+          <div class="facet-group">
+            <div class="facet-group__header">Illustration <span class="facet-group__toggle">▲</span></div>
+            <div class="facet-group__body">
+              <label class="facet-item"><input type="checkbox" data-media="image"><span class="facet-item__label">Image on this site</span><span class="facet-item__count"></span></label>
+              <label class="facet-item"><input type="checkbox" data-media="foto"><span class="facet-item__label">Link to photo at the museum</span><span class="facet-item__count"></span></label>
+              <label class="facet-item"><input type="checkbox" data-media="beskrivelse"><span class="facet-item__label">Link to description</span><span class="facet-item__count"></span></label>
+            </div>
+          </div>
+
           <!-- Artist — data-driven from WORKS_EXTRA.author for this wing,
                same data-facet-source="author" mechanism as bibliotek.html's
                Forfatter facet and teater-musik.html's Komponist/Forfatter
@@ -300,7 +310,7 @@
     if (box) box.style.display = 'none';
     if (empty) empty.style.display = '';
   }
-  var r = HeroExamples.render(box, { wing: window.CATEGORY_WING, limit: 8, onEmpty: showEmpty });
+  var r = HeroExamples.render(box, { wing: window.CATEGORY_WING, limit: 12, onEmpty: showEmpty });
   if (!r || !r.shown) { showEmpty(); return; }
   if (count) {
     // The numeral is a fallback only: #js-hero-count carries
@@ -309,7 +319,19 @@
     count.innerHTML = '<strong data-count="works">941</strong> entries in Visual Art &nbsp;' +
       '<span style="font-weight:400;font-size:0.78rem;color:var(--color-text-muted)">' +
       '— showing ' + r.shown + ' of ' + r.total + ' with an image' +
+      (r.total > r.shown ? ' (<a href="#" id="js-show-illustrated">show all</a>)' : '') +
       '; bold card = one example per subcategory</span>';
+    // Ticks the Illustration facet's "Image on this site" box.
+    var all = document.getElementById('js-show-illustrated');
+    if (all) all.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var cb = document.querySelector('.facet-panel input[data-media="image"]');
+      if (!cb) return;
+      cb.checked = true;
+      cb.dispatchEvent(new Event('change', { bubbles: true }));
+      var target = document.getElementById('js-cat-results');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 })();
 </script>

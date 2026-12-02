@@ -110,7 +110,15 @@
       refs: w.refs || 0, init: initialOf(w.title),
       h2: w.h2 || '', h3: w.h3 || '', author: w.author || '',
       authors: authors, authorKeys: authors.map(authorKey),
-      place: w.place || '', placeRid: w.placeRid || '', venueRid: w.venueRid || ''
+      place: w.place || '', placeRid: w.placeRid || '', venueRid: w.venueRid || '',
+      // Illustration facet (data-media): a picture shown on the site, and/or
+      // the kunstnerregister's link to a photo or description at the museum.
+      image: w.image || '',
+      media: {
+        image: !!w.image,
+        foto: !!(w.link && w.link.kind === 'foto'),
+        beskrivelse: !!(w.link && w.link.kind !== 'foto')
+      }
     });
     return acc;
   }, []);
@@ -126,7 +134,7 @@
   var FACET_SEL =
     'input[type=checkbox][data-h2], input[type=checkbox][data-h3], ' +
     'input[type=checkbox][data-author], input[type=checkbox][data-rid], ' +
-    'input[type=checkbox][data-place]';
+    'input[type=checkbox][data-place], input[type=checkbox][data-media]';
 
   function predOf(b) {
     return {
@@ -134,7 +142,8 @@
       h3: b.getAttribute('data-h3') || null,
       author: b.getAttribute('data-author') || null,
       rid: b.getAttribute('data-rid') || null,
-      place: b.getAttribute('data-place') || null
+      place: b.getAttribute('data-place') || null,
+      media: b.getAttribute('data-media') || null
     };
   }
 
@@ -143,7 +152,8 @@
            (p.h3 == null || w.h3 === p.h3) &&
            (p.author == null || w.authorKeys.indexOf(p.author) !== -1) &&
            (p.rid == null || w.rid === p.rid) &&
-           (p.place == null || w.place === p.place);
+           (p.place == null || w.place === p.place) &&
+           (p.media == null || !!w.media[p.media]);
   }
 
   // The facet selection as one HcaFilter expression. Every ticked box is a
@@ -248,6 +258,15 @@
   ], { initialSort: 'refs', initialDir: 'desc',
        afterRender: function (c) { if (typeof Cart !== 'undefined') Cart.syncCheckboxes(c); } }) : null;
 
+  // Billedkunst cards carry a small thumbnail column (blank when the work
+  // has no picture, so titles stay aligned). Other wings are unchanged.
+  var THUMBS = wing === 'billedkunst.html';
+  function thumbHtml(w) {
+    if (!THUMBS) return '';
+    return '<div class="result-card__mini-thumb">' +
+      (w.image ? '<img src="' + esc(w.image) + '" alt="" loading="lazy">' : '') + '</div>';
+  }
+
   function card(w) {
     return '<div class="result-row">' +
       '<label class="result-card__select"><input type="checkbox" ' +
@@ -255,8 +274,12 @@
       '<a href="work.html?reg=' + esc(w.rid) + '" class="result-card result-card--list" ' +
       'style="display:flex;align-items:baseline;gap:var(--sp4);padding:var(--sp4)">' +
       '<div style="min-width:90px;font-size:0.72rem;font-weight:600;color:var(--color-text-muted);font-family:monospace">' + esc(w.rid) + '</div>' +
-      '<div style="flex:1"><div class="result-card__title" style="font-size:0.95rem">' + esc(w.title) + '</div>' +
-      (w.meta ? '<div class="result-card__meta">' + esc(w.meta) + '</div>' : '') + '</div>' +
+      // The thumbnail sits INSIDE the title cell, so the card keeps its three
+      // children (ID · title · refs) — mobile.css places them by nth-child.
+      '<div style="flex:1">' + (THUMBS ? '<div style="display:flex;gap:var(--sp4);align-items:center">' + thumbHtml(w) + '<div>' : '') +
+      '<div class="result-card__title" style="font-size:0.95rem">' + esc(w.title) + '</div>' +
+      (w.meta ? '<div class="result-card__meta">' + esc(w.meta) + '</div>' : '') +
+      (THUMBS ? '</div></div>' : '') + '</div>' +
       '<div style="min-width:70px;text-align:right;font-size:0.78rem;color:var(--color-text-muted)">' + w.refs + ' refs.</div></a>' +
       '</div>';
   }

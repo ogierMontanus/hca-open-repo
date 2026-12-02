@@ -14,7 +14,10 @@ site itself. Leaflet 1.9.4 and Leaflet.markercluster 1.5.3 are vendored in
 next to them), alongside the basemap and pdfmake. Do not add a `<script>` or
 `<link>` pointing at a CDN — `tests/test_csp_ready.py` fails if you do.
 The only remote resource is the Creative Commons badge image in the footer
-(`licensebuttons.net`); outbound `<a href>` links are unaffected.
+(`licensebuttons.net`); outbound `<a href>` links are unaffected. Artwork
+images are therefore stored as local thumbnails in `mockup/img/works/`
+(`scripts/build_mockup/fetch_work_images.py`) rather than hotlinked from
+Wikimedia Commons — see `docs/data-model/billedkunst-kunstnerregister.md`.
 
 To upgrade Leaflet: download the new `dist/` files from the release, replace
 the files in `mockup/vendor/leaflet/`, and check the map pages in a browser.

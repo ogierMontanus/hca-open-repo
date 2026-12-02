@@ -255,7 +255,8 @@
   /* ── DOM helpers (only touched from the browser) ────────────────────── */
 
   var KEY_ATTRS = ['data-facet', 'data-match', 'data-facet-empty',
-                   'data-h2', 'data-h3', 'data-author', 'data-rid', 'data-place'];
+                   'data-h2', 'data-h3', 'data-author', 'data-rid', 'data-place',
+                   'data-media'];
 
   function groupKeyOf(el) {
     var grp = el.closest('.facet-group');

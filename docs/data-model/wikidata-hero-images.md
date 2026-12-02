@@ -1,5 +1,11 @@
 # Wikidata Q-numbers and hero images for works
 
+> **2026-12-02:** images are no longer shown from the Commons URL directly
+> (the site's CSP blocks remote images). `scripts/build_mockup/fetch_work_images.py`
+> turns every `image_filename` here into a local thumbnail with licence and
+> credit, alongside the images found via Søren Dall-Hansen's kunstnerregister
+> links — see `billedkunst-kunstnerregister.md`.
+
 Some works in `mockup/work.html` — the hand-curated `WORKS` entries like
 Reg003004 (Sixtinske Madonna) — carry a `wd` (Wikidata Q-number) and an
 `image` (Commons hero image URL). Those were typed in by hand, one at a

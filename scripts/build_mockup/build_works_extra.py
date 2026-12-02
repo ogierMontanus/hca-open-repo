@@ -27,6 +27,9 @@ ENTITIES = os.path.join(ROOT, "data", "normalized", "entities.csv")
 REFS = os.path.join(ROOT, "data", "normalized", "references.csv")
 LANGS = os.path.join(ROOT, "data", "normalized", "work_languages.csv")
 WD_OVERLAY = os.path.join(ROOT, "data", "curated", "works_wikidata.csv")
+KUNSTNERREGISTER = os.path.join(ROOT, "data", "curated", "billedkunst_kunstnerregister.csv")
+WORK_IMAGES = os.path.join(ROOT, "data", "curated", "work_images.csv")
+MOCKUP_DIR = os.path.join(ROOT, "mockup")
 PARSED_DIR = os.path.join(ROOT, "data", "parsed")
 OUT = os.path.join(ROOT, "mockup", "data", "works-extra.js")
 
@@ -476,6 +479,111 @@ def load_wikidata_overlay():
     return out
 
 
+# ── Søren Dall Hansens kunstnerregister (BILLEDKUNST) ─────────────────────
+# data/curated/billedkunst_kunstnerregister.csv — a faithful copy of his
+# spreadsheet (scripts/normalization/kunstnerregister_to_csv.py). His
+# `artist` column is curated per work and replaces the title-parenthetical
+# heuristic (artist_from_billedkunst_title) wherever he gives a value: it
+# fixes the heuristic's known misreads ("S. Maria", "Jupiters Ørn" as
+# "artists") and covers works whose title names no artist at all.
+#
+# His values are written for reading, not for a facet, so they are split
+# into facet names here, and the full text is kept as artistNote for the
+# work page whenever the two differ:
+#   "Rafael (kopi)"                   -> ["Rafael"]  (+ note)
+#   "Rafael, Giulio Romano"           -> ["Rafael", "Giulio Romano"]
+#   "Anton Wortmann, efter Bernt Notke" -> ["Anton Wortmann"]  (+ note)
+#   "Ukendt romersk billedhugger"     -> []  (+ note) — not a person
+#   "X; Y (restaurering)"             -> X only; a restorer isn't the maker
+KUNSTNER_NOT_AN_ARTIST = {
+    # Column slips in the 30.11.2026 sheet: a collection, a title alias and
+    # a monument name sit in the Kunstner column. Ignored (-> no artist)
+    # rather than guessed; reported back to the compiler.
+    "Capitol", "Hera Farnese", "Arco Clementino",
+}
+KUNSTNER_FIXES = {
+    "Giarmbologna": "Giambologna",
+    "W. Marstrand, Roskilde Domkirke": "W. Marstrand",
+}
+_KUNSTNER_QUALIFIER_RE = re.compile(r"\s*\(([^()]*)\)\s*$")
+
+
+def kunstner_authors(raw):
+    """(authors, note) for one kunstnerregister artist value, or (None, None)
+    when the value should be ignored (empty / not an artist)."""
+    raw = (raw or "").strip()
+    if not raw or raw in KUNSTNER_NOT_AN_ARTIST:
+        return None, None
+    s = KUNSTNER_FIXES.get(raw, raw)
+    names = []
+    for part in s.split(";"):
+        part = part.strip()
+        if not part or re.match(r"(?i)ukendte?\b", part) or "restaurering" in part:
+            continue
+        # A trailing lower-case qualifier — "(kopi)", "(tilskrevet)",
+        # "(sandsynlig identifikation)", "(bronze)" — is about the
+        # attribution, not part of the name. "(Ridolfo)" stays.
+        m = _KUNSTNER_QUALIFIER_RE.search(part)
+        if m and m.group(1)[:1].islower():
+            part = part[:m.start()].strip()
+        # ", efter Bernt Notke" / ", formentlig …": the clause after a comma
+        # that starts in lower case qualifies the name before it.
+        segs = [x.strip() for x in part.split(",")]
+        kept = [segs[0]] + [x for x in segs[1:] if x[:1].isupper()]
+        for seg in kept:
+            for name in re.split(r"\s+og\s+", seg):
+                name = name.strip()
+                if name and name[:1].isupper() and name not in ("Sønner",):
+                    names.append(name)
+    note = raw if join_authors(names) != raw else None
+    return names, note
+
+
+def load_kunstnerregister():
+    out = {}
+    if not os.path.exists(KUNSTNERREGISTER):
+        return out
+    with open(KUNSTNERREGISTER, encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            out[r["rid"].strip()] = r
+    return out
+
+
+def exhibit_from(kr):
+    """Søren's place data for the work page (stedfæstning). Compact: empty
+    fields left out. lat/lon as numbers so a later map can use them."""
+    def num(v):
+        try:
+            return round(float(v), 6)
+        except (TypeError, ValueError):
+            return None
+    ex = {
+        "venue": kr.get("venue_identified") or kr.get("venue"),
+        "venueAsGiven": kr.get("venue") if kr.get("venue_identified") and kr.get("venue") != kr.get("venue_identified") else None,
+        "city": kr.get("city"), "country": kr.get("country"),
+        "lat": num(kr.get("lat")), "lon": num(kr.get("lon")),
+        "lat2": num(kr.get("lat2")), "lon2": num(kr.get("lon2")),
+        "status": kr.get("status"), "note": kr.get("place_note"),
+    }
+    ex = {k: v for k, v in ex.items() if v not in (None, "")}
+    return ex or None
+
+
+def load_work_images():
+    """{rid: row} from data/curated/work_images.csv
+    (scripts/build_mockup/fetch_work_images.py) — only rows whose local
+    thumbnail actually exists, so a missing file can never become a broken
+    <img> on the site."""
+    out = {}
+    if not os.path.exists(WORK_IMAGES):
+        return out
+    with open(WORK_IMAGES, encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            if os.path.exists(os.path.join(MOCKUP_DIR, *r["file"].split("/"))):
+                out[r["rid"]] = r
+    return out
+
+
 # ── Person-key matching (Python mirror of entity-refs.js's nameKey()) ──────
 # Needed here, not just client-side, for resolve_shared_surname() below: a
 # split co-author list sometimes has a bare given name whose surname is
@@ -769,6 +877,13 @@ def main():
         print(f"  {len(wd_overlay):,} hand-verified Wikidata entries loaded from "
               f"{os.path.relpath(WD_OVERLAY, ROOT)}")
 
+    kunstner = load_kunstnerregister()
+    if kunstner:
+        print(f"  {len(kunstner):,} BILLEDKUNST works in {os.path.relpath(KUNSTNERREGISTER, ROOT)}")
+    work_images = load_work_images()
+    if work_images:
+        print(f"  {len(work_images):,} local work images from {os.path.relpath(WORK_IMAGES, ROOT)}")
+
     creator_overrides = load_parsed_creator_overrides(person_keys)
     if creator_overrides:
         print(f"  {len(creator_overrides):,} creator(s) loaded from "
@@ -966,6 +1081,38 @@ def main():
             generated[rid]["authors"] = [a] if a else []
             generated[rid]["adaptedFrom"] = None
 
+        # Søren Dall Hansen's kunstnerregister (see kunstner_authors()) —
+        # curated artist beats the title heuristic; place, coordinates and
+        # his link to a photo/description are added alongside. Optional
+        # keys are only written when present, to keep works-extra.js small.
+        w = generated[rid]
+        kr = kunstner.get(rid) if wing == "billedkunst.html" else None
+        if kr:
+            k_authors, k_note = kunstner_authors(kr.get("artist"))
+            if k_authors is not None:
+                w["authors"] = k_authors
+                w["author"] = join_authors(k_authors) or None
+                if k_note:
+                    w["artistNote"] = k_note
+            ex = exhibit_from(kr)
+            if ex:
+                w["exhibit"] = ex
+            if kr.get("link_url"):
+                w["link"] = {"url": kr["link_url"], "kind": kr.get("link_kind") or "beskrivelse"}
+
+        # Local thumbnail (fetch_work_images.py) — served from the site
+        # itself, so the CSP's img-src 'self' lets it through, unlike the
+        # Commons Special:FilePath URL above, which only works under file://.
+        wi = work_images.get(rid)
+        if wi:
+            w["image"] = wi["file"]
+            w["imageCredit"] = wi.get("credit") or None
+            w["imageLicense"] = wi.get("license") or None
+            w["imageLicenseUrl"] = wi.get("license_url") or None
+            w["imageSource"] = wi.get("page_url") or None
+            if not w["wd"] and wi.get("wd"):
+                w["wd"] = wi["wd"]
+
     print(f"  generated {len(generated)} entries across all {len(rows)} works")
 
     # ── H. C. Andersen part_of container chains ─────────────────────────────
@@ -1031,6 +1178,10 @@ def main():
         with_place = sum(1 for w in billedkunst if w["place"])
         print(f"  BILLEDKUNST Sted coverage: {with_place}/{len(billedkunst)} "
               f"({with_place / len(billedkunst):.0%})")
+        n_img = sum(1 for w in billedkunst if w.get("image"))
+        n_link = sum(1 for w in billedkunst if w.get("link"))
+        print(f"  BILLEDKUNST images: {n_img} shown on the site, "
+              f"{n_link} with a link to a photo/description")
 
     with_venue = [w for w in generated.values() if w["place"] and " — " in w["place"]]
     if with_venue:
