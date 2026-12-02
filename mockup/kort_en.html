@@ -99,6 +99,7 @@
           <span id="kort-routes-count" style="color:var(--color-text-muted)"></span>
           <span class="kort-routes-ramp" aria-hidden="true"></span>
         </span>
+        <span id="kort-works-ctl" hidden></span>
         <span>·</span>
         <span>Clusters break apart as you zoom in</span>
         <span style="margin-left:auto">
@@ -143,6 +144,7 @@
 </footer>
 
 <script src="data/places-extra.js"></script>
+<script src="data/works-geo.js"></script>
 <script src="data/timeline.js"></script>
 <script src="js/timeline-wire.js"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
@@ -151,6 +153,7 @@
 <script src="js/basemap.js"></script>
 <script src="vendor/leaflet/leaflet.markercluster.js"></script>
 <script src="js/kort-routes.js"></script>
+<script src="js/kort-works.js"></script>
 <script>
 (function () {
   'use strict';
@@ -350,6 +353,10 @@
 
   // Andersen's journeys from the Tidstavle (optional layer, js/kort-routes.js).
   if (typeof KortRoutes !== 'undefined') KortRoutes.init(map, PLACES_EXTRA);
+
+  // Billedkunst-laget: værkernes koordinater fra kunstnerregistret (js/kort-works.js).
+  // Håndterer også deep-linket #work=Reg… fra work.html.
+  if (typeof KortWorks !== 'undefined') KortWorks.init(map);
 })();
 </script>
 <script src="js/nav.js"></script>

@@ -1464,3 +1464,18 @@ span.tl-item__src { color: var(--color-text-muted); }
 .kort-visit-tag { font-size: 0.78rem; font-weight: 600; }
 .kort-visit-tag--visit { color: var(--color-visit); }
 .kort-visit-tag--mention { color: var(--color-mention); }
+
+/* kort.html: Billedkunst-laget (js/kort-works.js). Firkantede pins, så de ikke forveksles med
+   de runde stedpinde; fyldt = sikker placering, stiplet kant = omtrentlig. */
+:root { --color-work: #7a3b8f; }
+.kort-pin--work { border-radius: 2px; background: var(--color-work); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--color-work), 0 1px 3px rgba(0,0,0,.35); }
+.kort-pin--work-approx { background: #fff; border: 2px dashed var(--color-work); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.kort-cluster--work { border-radius: 6px; background: var(--color-work); }
+.kort-cluster--work > span { border-radius: 3px; }
+#kort-works-ctl { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#kort-works-ctl[hidden] { display: none; }
+.kort-works-pop__n, .kort-works-pop__meta { color: var(--color-text-muted); font-size: 0.78rem; }
+.kort-works-pop__list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 240px; overflow-y: auto; }
+.kort-works-pop__list li { display: flex; gap: 8px; padding: 5px 4px; border-top: 1px solid var(--color-border); font-size: 0.84rem; line-height: 1.35; }
+.kort-works-pop__list li.is-target { background: var(--color-accent-light); }
+.kort-works-pop__list img { flex: none; width: 40px; height: 40px; object-fit: cover; border-radius: 3px; }

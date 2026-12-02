@@ -60,8 +60,14 @@ Ignoreret som ikke-kunstnere (kolonneforskydninger, meldt tilbage til Søren):
 Vises på værksiden i en "tilføjet"-boks (beriget data, jf.
 `docs/external-links.md` §2a): identificeret sted, by, land, status
 ("Identificeret", "Ca. placering", "På Andersens tid", …) og Sørens
-bemærkning. Koordinaterne ligger i `WORKS_EXTRA[rid].exhibit.lat/lon`, klar
-til et senere kortlag; de vises ikke endnu. Sted-facetten på
+bemærkning, og et link "Vis på kortet →" til `kort.html#work=<Reg-id>`.
+Koordinaterne ligger i `WORKS_EXTRA[rid].exhibit.lat/lon(/lat2/lon2)` og i den
+lille `mockup/data/works-geo.js` (886 værker, gitignored, bygges af
+`build_works_extra.py`), som `mockup/js/kort-works.js` bruger til kortets
+*Billedkunst*-lag: slået fra som standard, til ved `#work=…`; ét firkantet
+markør pr. koordinat (fyldt = "Identificeret", stiplet = omtrentlig), popup med
+alle værker på stedet; værker med to positioner ("To steder") får begge.
+Status "Ikke et sted" og værker uden koordinater vises ikke. Sted-facetten på
 `billedkunst.html` er uændret (byer/gallerier fra titlerne, 1800-tallets
 navne).
 

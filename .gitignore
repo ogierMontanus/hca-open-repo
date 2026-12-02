@@ -37,6 +37,7 @@ mockup/data/diary-print/
 # the register's dog out of the person facets, and that the population has
 # not collapsed. See docs/data-model/person-consolidation-run-2026-09-03b.md.
 mockup/data/works-extra.js
+mockup/data/works-geo.js
 mockup/data/persons-extra.js
 mockup/data/places-extra.js
 mockup/data/places-stats.js

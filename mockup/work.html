@@ -622,6 +622,9 @@ const ALL_WORKS = Object.assign({}, (typeof WORKS_EXTRA !== 'undefined' ? WORKS_
     if (where) sb += `<dt>by</dt><dd>${where}</dd>`;
     if (ex.status) sb += `<dt>status</dt><dd>${escAttr(ex.status)}</dd>`;
     sb += `</dl>`;
+    if (typeof ex.lat === 'number' && typeof ex.lon === 'number' && ex.status !== 'Ikke et sted') {
+      sb += `<p style="font-size:0.78rem;margin-top:8px"><a href="kort.html#work=${encodeURIComponent(reg)}">Vis på kortet →</a></p>`;
+    }
     if (ex.note) sb += `<p style="font-size:0.76rem;color:var(--color-text-muted);line-height:1.5;margin-top:8px">${escAttr(ex.note)}</p>`;
     sb += `<p style="font-size:0.7rem;color:var(--color-text-muted);margin-top:8px">Kilde: Søren Dall-Hansen, kunstnerregister (2026)</p></div>`;
   }

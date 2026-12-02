@@ -14,7 +14,7 @@ static HTML file or a `*.js` file that defines a global via a plain
 | `build_diary_pages.py`   | `references.csv`, `diary.csv`, `entities.csv`               | `mockup/diary-pages/Pag*.html` (≈4,500 files) | **no — gitignored** |
 | `build_diary_index.py`   | `references.csv`, `diary.csv`, `entities.csv`               | `mockup/data/diary-index.js`, `diary-refs.js` | **no — gitignored** |
 | `build_timeline.py`      | `data/HCA_Tidstavler_bind_1-10_*.xlsx`, `entities.csv`, `places.csv`, `references.csv` | `mockup/data/timeline.js` (1.745 tidstavle-poster, navne linket til register; ledsagespor på `diaries.html`) | **no — gitignored** (`--report` viser matchstatistik) |
-| `build_works_extra.py`   | `entities.csv`, `references.csv`, `data/curated/{works_wikidata,billedkunst_kunstnerregister,work_images}.csv` | `mockup/data/works-extra.js`   (3,708 works)  | **no — gitignored** |
+| `build_works_extra.py`   | `entities.csv`, `references.csv`, `data/curated/{works_wikidata,billedkunst_kunstnerregister,work_images}.csv` | `mockup/data/works-extra.js`   (3,708 works), `mockup/data/works-geo.js` (works with coordinates, for kort.html) | **no — gitignored** |
 | `fetch_work_images.py`   | `data/curated/works_wikidata.csv`, `work_image_sources.csv` + Commons/SMK/Thorvaldsens Museum | `mockup/img/works/Reg*.jpg` (artwork thumbnails), `data/curated/work_images.csv` (licence + credit) | **yes — one-off, committed** (network + Pillow; see `docs/data-model/billedkunst-kunstnerregister.md`) |
 | `build_persons_extra.py` | `entities.csv`, `references.csv`                            | `mockup/data/persons-extra.js` (10,228 persons) | **no — gitignored** |
 | `build_places_extra.py`  | `entities.csv`, `references.csv`, `places.csv`, `rejser.tsv` | `mockup/data/places-extra.js`  (2,433 places, 2,421 geocoded) + `places-stats.js` (the place counts on index.html) | **no — gitignored** |
@@ -81,6 +81,7 @@ data/normalized/*.csv
         ├── diary-index.js              (build_diary_index.py)
         ├── diary-refs.js               (build_diary_index.py)
         ├── works-extra.js              (build_works_extra.py)
+        ├── works-geo.js                (build_works_extra.py)
         ├── persons-extra.js            (build_persons_extra.py)
         ├── places-extra.js             (build_places_extra.py)
         ├── places-stats.js             (build_places_extra.py — landing-page counts)
