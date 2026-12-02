@@ -195,7 +195,7 @@ Reg0031920,,,
 Reg0031930,,,
 Reg0031940,Handel,,grosserer
 Reg0031950,,,
-Reg0031960,Forfatter/Digter;Kunstner/Billedkunst;Musiker/Scenekunst,bibliotek.html;billedkunst.html;teater-musik.html,fotograf
+Reg0031960,Forfatter/Digter;Kunstner/Billedkunst;Musiker/Scenekunst,bibliotek.html;teater-musik.html,fotograf
 Reg0031970,Musiker/Scenekunst,,skuespillerinde
 Reg0031980,Musiker/Scenekunst,,kapelmusikus;dirigent;komponist
 Reg0031990,Embedsmand/Jura/Politik;Handel,,apoteker;kancelliraad;justitsraad
@@ -222,7 +222,7 @@ Reg0032190,Embedsmand/Jura/Politik,,politiker
 Reg0032200,Embedsmand/Jura/Politik;Forfatter/Digter;Lærd/Akademisk uddannelse uden for jura og teologi,,student;fuldmægtig;amtsforvalter;forfatter
 Reg0032210,,,
 Reg0032220,,,
-Reg0032230,Kunstner/Billedkunst,,billedhugger
+Reg0032230,Kunstner/Billedkunst,billedkunst.html,billedhugger
 Reg0032240,Forfatter/Digter;Handel;Musiker/Scenekunst,teater-musik.html,indehaver;skuespiller;skuespilforfatter;oversætter
 Reg0032250,,,
 Reg0032260,,,
@@ -499,7 +499,7 @@ Reg0034960,Gejstlig,,sognepræst
 Reg0034970,Adel/Kongelig/Hof,,hofdame
 Reg0034980,,,
 Reg0034990,Kunstner/Billedkunst,billedkunst.html,billedhugger
-Reg0035000,Kunstner/Billedkunst,billedkunst.html,maler
+Reg0035000,Kunstner/Billedkunst,,maler
 Reg0035010,Kunstner/Billedkunst,,maler
 Reg0035020,Kunstner/Billedkunst,,maler
 Reg0035030,Kunstner/Billedkunst,,maler
@@ -1046,7 +1046,7 @@ Reg0040430,,,
 Reg0040440,Handel,,bankier
 Reg0040450,,,
 Reg0040460,Embedsmand/Jura/Politik,,konsul
-Reg0040470,Kunstner/Billedkunst,billedkunst.html,
+Reg0040470,,,
 Reg0040480,Handel,,vinhandler
 Reg0040490,Embedsmand/Jura/Politik,,prokurator;kommunalbestyrelse
 Reg0040500,Forfatter/Digter,,forfatter;oversætter
@@ -3318,7 +3318,7 @@ Reg0063150,,,
 Reg0063160,,,
 Reg0063170,Forfatter/Digter;Musiker/Scenekunst,teater-musik.html,digter
 Reg0063180,Embedsmand/Jura/Politik,,guvernør
-Reg0063190,Kunstner/Billedkunst,billedkunst.html,
+Reg0063190,,,
 Reg0063200,,,
 Reg0063210,,,
 Reg0063220,,,
@@ -4580,7 +4580,7 @@ Reg0075770,Forfatter/Digter;Militær,,kaptajn;oberst;forfatter
 Reg0075780,Militær,,sekondløjtnant;dragonregiment
 Reg0075790,,,
 Reg0075800,Forfatter/Digter,bibliotek.html,publicist;udgiver
-Reg0075810,Kunstner/Billedkunst,,maler
+Reg0075810,Kunstner/Billedkunst,billedkunst.html,maler
 Reg0075820,Kunstner/Billedkunst,billedkunst.html,billedhugger
 Reg0075830,,,
 Reg0075840,Forfatter/Digter,,forfatterinde
@@ -6038,7 +6038,7 @@ Reg0090350,,,
 Reg0090360,Musiker/Scenekunst,,operasangerinde
 Reg0090370,,,
 Reg0090380,,,
-Reg0090390,Kunstner/Billedkunst,,marinemaler
+Reg0090390,Kunstner/Billedkunst,billedkunst.html,marinemaler
 Reg0090400,Kunstner/Billedkunst,,marinemaler
 Reg0090410,,,
 Reg0090420,,,
@@ -7244,7 +7244,7 @@ Reg0102410,,,
 Reg0102420,,,
 Reg0102430,Musiker/Scenekunst,,skuespiller
 Reg0102440,Lærd/Akademisk uddannelse uden for jura og teologi,,ingeniør
-Reg0102450,Kunstner/Billedkunst,,maler
+Reg0102450,Kunstner/Billedkunst,billedkunst.html,maler
 Reg0102460,Kunstner/Billedkunst,billedkunst.html,maler
 Reg0102470,Embedsmand/Jura/Politik,,etatsraad
 Reg0102480,,,
@@ -8546,7 +8546,7 @@ Reg0115430,,,
 Reg0115440,,,
 Reg0115450,Embedsmand/Jura/Politik,,diplomat
 Reg0115460,,,
-Reg0115470,Kunstner/Billedkunst,,maler
+Reg0115470,Kunstner/Billedkunst,billedkunst.html,maler
 Reg0115480,Handel,,forlagsboghandler
 Reg0115490,,,
 Reg0115500,,,
@@ -9428,7 +9428,7 @@ Reg0124250,,,
 Reg0124260,,,
 Reg0124270,,,
 Reg0124280,Musiker/Scenekunst,,operasanger
-Reg0124290,Kunstner/Billedkunst,,maler;arkitekt
+Reg0124290,Kunstner/Billedkunst,billedkunst.html,maler;arkitekt
 Reg0124300,,,
 Reg0124310,,,
 Reg0124320,Adel/Kongelig/Hof,,greve

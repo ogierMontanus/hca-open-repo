@@ -458,6 +458,7 @@ Reg0040400,Kun slægtskab angivet,rest:R3
 Reg0040410,Kun slægtskab angivet,rest:R3
 Reg0040430,Kun slægtskab angivet,rest:R3
 Reg0040450,Endnu ukategoriseret/Uden for kategori/Intet kendt lønnet erhverv,rest
+Reg0040470,Kun slægtskab angivet,rest:R3
 Reg0040530,Adel/Kongelig/Hof,adel:titel
 Reg0040540,Adel/Kongelig/Hof,klynge:K09
 Reg0040550,Adel/Kongelig/Hof;Gejstlig,klynge:K09;K10
@@ -1506,6 +1507,7 @@ Reg0063100,Kun slægtskab angivet,rest:R3
 Reg0063120,Embedsmand/Jura/Politik;Adel/Kongelig/Hof,klynge:K12;adel:titel
 Reg0063150,Kun slægtskab angivet,rest:R3
 Reg0063160,Endnu ukategoriseret/Uden for kategori/Intet kendt lønnet erhverv,rest
+Reg0063190,Endnu ukategoriseret/Uden for kategori/Intet kendt lønnet erhverv,rest
 Reg0063200,Endnu ukategoriseret/Uden for kategori/Intet kendt lønnet erhverv,rest
 Reg0063210,Adel/Kongelig/Hof,adel:titel
 Reg0063220,Endnu ukategoriseret/Uden for kategori/Intet kendt lønnet erhverv,rest
