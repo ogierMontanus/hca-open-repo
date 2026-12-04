@@ -616,7 +616,7 @@ const ALL_WORKS = Object.assign({}, (typeof WORKS_EXTRA !== 'undefined' ? WORKS_
     const ex = kx.exhibit;
     const where = [ex.city, ex.country].filter(Boolean).map(escAttr).join(', ');
     sb += `<div class="sidebar-box" style="background:var(--color-surface-2)">` +
-      `<div class="sidebar-box__title" style="display:flex;justify-content:space-between;gap:8px;align-items:center">Udstillingssted<span class="info-block__tag">tilføjet</span></div>` +
+      `<div class="sidebar-box__title" style="display:flex;justify-content:space-between;gap:8px;align-items:center">${ex.kind === 'museum' ? 'Placering' : 'Udstillingssted'}<span class="info-block__tag">tilføjet</span></div>` +
       `<dl class="register-dl">`;
     if (ex.venue) sb += `<dt>sted</dt><dd>${escAttr(ex.venue)}</dd>`;
     if (where) sb += `<dt>by</dt><dd>${where}</dd>`;

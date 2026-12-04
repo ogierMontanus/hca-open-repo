@@ -67,7 +67,16 @@ lille `mockup/data/works-geo.js` (886 værker, gitignored, bygges af
 *Billedkunst*-lag: slået fra som standard, til ved `#work=…`; ét firkantet
 markør pr. koordinat (fyldt = "Identificeret", stiplet = omtrentlig), popup med
 alle værker på stedet; værker med to positioner ("To steder") får begge.
-Status "Ikke et sted" og værker uden koordinater vises ikke. Sted-facetten på
+Status "Ikke et sted" og værker uden koordinater vises ikke.
+
+**Museer og kunstsamlinger** (type på kortet, egen afkrydsning og rudeformet pin):
+de 40 poster med koordinater i *Museer og Samlinger* i værkregisteret
+(`raw/5-WORK-V0.99-…xlsx`; kunstnerregistret dækker dem ikke), indlæst af
+`scripts/normalization/billedkunst_samlinger_to_csv.py` til
+`data/curated/billedkunst_samlinger.csv`. Arkets titler er omdøbt i forhold til
+registret, så 19 er koblet manuelt til Reg-id (`RID_BY_WORK`); begge Sevilla-poster
+hører til Reg002984 (anden position = `lat2/lon2`). Værksiden får et
+"Placering"-felt med "Vis på kortet →". Sted-facetten på
 `billedkunst.html` er uændret (byer/gallerier fra titlerne, 1800-tallets
 navne).
 

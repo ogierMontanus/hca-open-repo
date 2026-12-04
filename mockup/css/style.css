@@ -1479,3 +1479,7 @@ span.tl-item__src { color: var(--color-text-muted); }
 .kort-works-pop__list li { display: flex; gap: 8px; padding: 5px 4px; border-top: 1px solid var(--color-border); font-size: 0.84rem; line-height: 1.35; }
 .kort-works-pop__list li.is-target { background: var(--color-accent-light); }
 .kort-works-pop__list img { flex: none; width: 40px; height: 40px; object-fit: cover; border-radius: 3px; }
+.kort-pin--museum { border-radius: 2px; transform: rotate(45deg) scale(.82); background: var(--color-museum); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--color-museum), 0 1px 3px rgba(0,0,0,.35); }
+:root { --color-museum: #0f766e; }
+.kort-cluster--museum { border-radius: 6px; background: var(--color-museum); }
+.kort-cluster--museum > span { border-radius: 3px; }

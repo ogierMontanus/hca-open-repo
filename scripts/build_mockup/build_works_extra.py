@@ -29,6 +29,7 @@ LANGS = os.path.join(ROOT, "data", "normalized", "work_languages.csv")
 WD_OVERLAY = os.path.join(ROOT, "data", "curated", "works_wikidata.csv")
 KUNSTNERREGISTER = os.path.join(ROOT, "data", "curated", "billedkunst_kunstnerregister.csv")
 WORK_IMAGES = os.path.join(ROOT, "data", "curated", "work_images.csv")
+SAMLINGER = os.path.join(ROOT, "data", "curated", "billedkunst_samlinger.csv")
 MOCKUP_DIR = os.path.join(ROOT, "mockup")
 PARSED_DIR = os.path.join(ROOT, "data", "parsed")
 OUT = os.path.join(ROOT, "mockup", "data", "works-extra.js")
@@ -570,6 +571,26 @@ def exhibit_from(kr):
     return ex or None
 
 
+def load_samlinger():
+    """{rid: exhibit-dict} for the "Museer og Samlinger" entries with coordinates
+    (data/curated/billedkunst_samlinger.csv, scripts/normalization/
+    billedkunst_samlinger_to_csv.py). A second row for the same rid (Sevilla)
+    becomes lat2/lon2."""
+    out = {}
+    if not os.path.exists(SAMLINGER):
+        return out
+    with open(SAMLINGER, encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            lat, lon = round(float(r["lat"]), 6), round(float(r["lon"]), 6)
+            ex = out.get(r["rid"])
+            if ex is None:
+                out[r["rid"]] = {k: v for k, v in {"venue": r["title"], "city": r["city"] or r["title"],
+                                                   "lat": lat, "lon": lon, "kind": "museum"}.items() if v}
+            elif "lat2" not in ex:
+                ex["lat2"], ex["lon2"] = lat, lon
+    return out
+
+
 def works_geo(generated):
     """Compact list for kort.html's Billedkunst layer (works-extra.js is far
     too big to load on the map page). One entry per BILLEDKUNST work that has
@@ -584,7 +605,9 @@ def works_geo(generated):
         g = {"rid": rid, "title": (w.get("title") or "").replace("\n", " "),
              "artist": w.get("author"), "lat": ex["lat"], "lon": ex["lon"],
              "lat2": ex.get("lat2"), "lon2": ex.get("lon2"),
-             "venue": ex.get("venue"), "city": ex.get("city"), "status": ex.get("status"),
+             "kind": ex.get("kind"),
+             "venue": None if ex.get("kind") == "museum" else ex.get("venue"),
+             "city": ex.get("city"), "status": ex.get("status"),
              "refs": w.get("refs") or None,
              "image": w["image"] if str(w.get("image") or "").startswith("img/works/") else None}
         out.append({k: v for k, v in g.items() if v not in (None, "")})
@@ -1134,6 +1157,11 @@ def main():
             w["imageSource"] = wi.get("page_url") or None
             if not w["wd"] and wi.get("wd"):
                 w["wd"] = wi["wd"]
+
+    # Museer og Samlinger (BILLEDKUNST) with coordinates from the work register.
+    for rid, ex in load_samlinger().items():
+        if rid in generated and "exhibit" not in generated[rid]:
+            generated[rid]["exhibit"] = ex
 
     print(f"  generated {len(generated)} entries across all {len(rows)} works")
 

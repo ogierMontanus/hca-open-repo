@@ -42,9 +42,26 @@ def test_built_file_matches_register():
         kr = {r["rid"]: r for r in csv.DictReader(f)}
     for g in geo:
         assert -90 <= g["lat"] <= 90 and -180 <= g["lon"] <= 180, g["rid"]
-        assert kr[g["rid"]]["status"] != "Ikke et sted"
+        if g.get("kind") != "museum":
+            assert kr[g["rid"]]["status"] != "Ikke et sted"
     assert not [r for r, k in kr.items() if k["status"] == "Ikke et sted" and r in by]
     b = by["Reg002595"]  # Bissen, Oehlenschläger — Sankt Annæ Plads (første placering)
     assert (b["lat"], b["lon"]) == (55.68181, 12.5905)
     assert b["status"] == "Ca. placering"
     assert "lat2" in by["Reg000380"]  # "To steder"
+    museums = [g for g in geo if g.get("kind") == "museum"]
+    assert len(museums) == 39  # Museer og Samlinger (billedkunst_samlinger.csv)
+    assert "venue" not in by["Reg002825"] and by["Reg002825"]["city"] == "Rom"
+    assert "lat2" in by["Reg002984"]  # Sevilla: Academia + Hospital de la Caridad
+
+
+def test_samlinger_csv_rids_are_museum_entities():
+    path = os.path.join(ROOT, "data", "curated", "billedkunst_samlinger.csv")
+    with open(path, encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 40 and len({r["rid"] for r in rows}) == 39
+    with open(os.path.join(ROOT, "data", "normalized", "entities.csv"), encoding="utf-8", newline="") as f:
+        museums = {r["entity_id"] for r in csv.DictReader(f) if r["form_h3"] == "Museer og Samlinger"}
+    for r in rows:
+        assert r["rid"] in museums, r
+        assert -90 <= float(r["lat"]) <= 90 and -180 <= float(r["lon"]) <= 180

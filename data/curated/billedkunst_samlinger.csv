@@ -1,0 +1,41 @@
+rid,work_id,title,museum,city,lat,lon
+Reg000222,WOR111600,Amsterdam. Chr. E. van Eeghens Samling,Chr. E. van Eeghens Samling,Amsterdam,52.36572,4.89136
+Reg000239,WOR111650,Antwerpen,,,51.2234,4.4069
+Reg000283,WOR111700,Avignon,,,43.94933,4.80595
+Reg000334,WOR111750,Berlin. Billedgalleriet,Billedgalleriet,Berlin,52.51932,13.39899
+Reg000335,WOR111800,Berlin. Neues Museum (Kaulbachs Vægbilleder),Neues Museum,Berlin,52.52018,13.39774
+Reg000373,WOR111850,Bologna,,,44.49373,11.34306
+Reg000992,WOR111900,Dresden,,,51.05128,13.74076
+Reg001292,WOR111950,Firenze. Aceademia delle helle arti,Aceademia delle helle arti,Firenze,43.7769,11.2589
+Reg001293,WOR112000,Firenze. Galleria Pitti,Galleria Pitti,Firenze,43.7652,11.2501
+Reg001294,WOR112050,Firenze. Galleria degli Uffizi.,Galleria degli Uffizi,Firenze,43.7683,11.2553
+Reg001358,WOR112100,Frankfurt a. M. Städel'sche Kunst-lnstitut,Städel'sche Kunst-lnstitut,Frankfurt a,50.111754,8.671805
+Reg001439,WOR112150,Genova. Palazzo Durazzo,Palazzo Durazzo,Genova,44.414861,8.926194
+Reg001877,WOR112200,Karlsruhe. Badische Kunsthalle,Badische Kunsthalle,Karlsruhe,49.01179,8.39979
+Reg001961,WOR112250,København. Thorvaldsens Museum,Thorvaldsens Museum,København,55.6767,12.5783
+Reg002279,WOR112300,Madrid. Exposición nacional de bellas artes 1862,Exposición nacional de bellas artes 1862,Madrid,40.42473,-3.68912
+Reg002280,WOR112350,Madrid Prado-Museet,Prado-Museet,,40.4139,-3.6922
+Reg002392,WOR112400,Milano. Brera-Museet,Brera-Museet,Milano,45.47194,9.18806
+Reg002452,WOR112450,München. Glyptoteket,Glyptoteket,München,48.14639,11.56583
+Reg002453,WOR112550,München. Det Leuchtenbergske Galleri,Det Leuchtenbergske Galleri,München,48.144244,11.577547
+Reg002454,WOR112500,München. Köngl. Bildergallerie (Alte Pinakothek),Bildergallerie (Alte Pinakothek),München,48.14833,11.57
+Reg002455,WOR112600,München. Neue Pinakothek,Neue Pinakothek,München,48.14972,11.57111
+Reg002475,WOR112650,Napoli. Museo borbonico,Museo Borbonico,Napoli,40.8536,14.2506
+Reg002653,WOR112700,Paris. Louvre,Louvre,Paris,48.8611,2.3358
+Reg002824,WOR112750,Rom. Capitol-Museet,Capitol-Museet,Rom,41.8931,12.4828
+Reg002825,WOR112800,Rom. Galleria Borghese,Galleria Borghese,Rom,41.90389,12.47639
+Reg002826,WOR112850,Rom. Galleria Doria-Pamphilj,Galleria Doria-Pamphilj,Rom,41.897669,12.481145
+Reg002827,WOR112900,Rom. Galleria Spada,Galleria Spada,Rom,41.894028,12.471806
+Reg002828,WOR112950,"Rom. Kardinal Fesch’ Samling, Palazzo Falconieri.","Kardinal Fesch’ Samling, Palazzo Falconieri.",Rom,41.8948,12.4694
+Reg002829,WOR113000,Rom. Lateran-Museet,Lateran-Museet,Rom,41.8867,12.5053
+Reg002830,WOR113050,Rom. Palazzo Barberini,Palazzo Barberini,Rom,41.90361,12.49028
+Reg002831,WOR113100,Rom. Palazzo Colonna,Palazzo Colonna,Rom,41.897636,12.484214
+Reg002832,WOR113150,Rom. Palazzo Rospigliosi,Rospigliosi,Rom,41.8984,12.4877
+Reg002833,WOR113200,Rom. Palazzo Sciarra-Colonna,Palazzo Sciarra-Colonna,Rom,41.899611,12.481194
+Reg002834,WOR113250,Rom. Vatikan-Museerne,Vatikan-Museerne,Rom,41.9064,12.4544
+Reg002984,WOR113300,Sevilla. Academia de bellas artes,Academia de bellas artes,Sevilla,37.39265,-6.00013
+Reg002984,WOR113305,Sevilla. Hospital de la Caridad,Hospital de la Caridad,Sevilla,37.38417,-5.99556
+Reg003298,WOR113350,Torino. Palazzo Madama,Palazzo Madama,Torino,45.07094,7.68578
+Reg003421,WOR113400,Venezia. Doge-Paladset,Doge-Paladset,Venezia,45.4337,12.3405
+Reg003422,WOR113450,Venezia. Doge-Paladset - Galleria Manfrin,Doge-Paladset - Galleria Manfrin,Venezia,45.44384,12.32494
+Reg003500,WOR113500,Wien. Belvedere-Samlingen,Belvedere-Samlingen,Wien,48.19154,16.3809
